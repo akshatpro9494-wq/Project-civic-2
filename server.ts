@@ -5,14 +5,14 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { z } from 'zod';
-import { assessProblemSafety } from './src/lib/safetyLayer.ts';
+import { assessProblemSafety } from './src/lib/safetyLayer.js';
 import {
   FreeModelError,
   runClaudeAssistance,
   verifyFreeModelAvailability,
-} from './server/freemodel.ts';
-import { sanitizeForAI } from './server/privacyFilter.ts';
-import { checkServerlessRateLimit, resolveClientIp } from './server/rateLimiter.ts';
+} from './server/freemodel.js';
+import { sanitizeForAI } from './server/privacyFilter.js';
+import { checkServerlessRateLimit, resolveClientIp } from './server/rateLimiter.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = '0.0.0.0';
@@ -239,7 +239,7 @@ const app = createApiApp();
 
 export async function startServer() {
   if (!IS_PROD && !IS_VERCEL) {
-    const { attachDevViteMiddleware } = await import('./server/devVite.ts');
+    const { attachDevViteMiddleware } = await import('./server/devVite.js');
     await attachDevViteMiddleware(app);
   } else if (!IS_VERCEL) {
     const distDir = path.resolve(process.cwd(), 'dist');
