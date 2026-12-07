@@ -681,7 +681,7 @@ export function ReportReviewPage() {
         <Alert
           tone="info"
           title={t('review.handoffHonestyTitle')}
-          description={t('review.handoffProductionDesc', {defaultValue:'Grievance Bridge fills supported fields on the MP CM Helpline form. Review every field, complete verification, and submit yourself. Manual copy is always available.'})}
+          description={t('review.handoffProductionDesc', {defaultValue:'Grievance Bridge (ALPHA) attempts to fill supported fields on the MP CM Helpline form; live compatibility is unverified. Review every field, complete verification, and submit yourself. Manual copy is always available.'})}
         />
 
         <div className="flex flex-wrap items-center gap-3">
@@ -708,7 +708,7 @@ export function ReportReviewPage() {
           </GlassButton>
           {portalId === 'mp-cm-helpline' && (
             <Button disabled={!extensionApproved || extBusy || !subject.trim() || !narrative.trim() || !district.trim() || !stateName.trim()} onClick={() => void handleSendExtension()}>
-              {extBusy ? t('common.loading') : t('review.sendApprovedExtension', {defaultValue:'Send approved draft to extension'})}
+              {extBusy ? t('common.loading') : t('review.sendApprovedExtension', {defaultValue:'Send approved draft to extension (ALPHA)'})}
             </Button>
           )}
         </div>
