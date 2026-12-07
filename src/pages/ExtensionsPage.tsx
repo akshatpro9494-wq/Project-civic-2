@@ -50,9 +50,9 @@ export function ExtensionsPage() {
       </div>
 
       <Alert
-        tone="warning"
-        title={t('extensions.statusUnavailable')}
-        description={t('extensions.statusNote')}
+        tone="info"
+        title={t('extensions.setupGuide')}
+        description={t('extensions.installReady', {defaultValue:'Download the package for your browser, extract it and load the unpacked extension. Then test the connection.'})}
       />
 
       {/* Interactive Liquid Glass Browser Selector */}
@@ -147,14 +147,14 @@ export function ExtensionsPage() {
                   />
                   {isChecking ? t('common.loading') : t('extensions.testConnection')}
                 </Button>
-                <button
-                  type="button"
-                  disabled
-                  className="w-full min-h-10 inline-flex items-center justify-center gap-2 rounded-[var(--cf-radius-pill)] border border-[var(--cf-border-default)] bg-[var(--cf-bg-surface-muted)] text-sm font-medium text-[var(--cf-text-secondary)] cursor-not-allowed opacity-75"
+                <a
+                  href={'/downloads/grievance-bridge-' + id.replace('_','-') + '.zip'}
+                  download
+                  className="cf-glass cf-glass-interactive cf-glass-pressable w-full min-h-10 inline-flex items-center justify-center gap-2 rounded-[var(--cf-radius-pill)] bg-[var(--cf-color-accent)]! text-[var(--cf-color-on-accent)]! text-sm font-medium no-underline"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
-                  {t('extensions.downloadUnavailable')}
-                </button>
+                  {t('extensions.downloadZip', {defaultValue:'Download ZIP'})}
+                </a>
               </div>
             </article>
           );
