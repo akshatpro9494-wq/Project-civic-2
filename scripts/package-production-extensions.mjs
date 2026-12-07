@@ -29,7 +29,7 @@ function zip(files) {
 const out = new URL('../public/downloads/', import.meta.url);mkdirSync(out,{recursive:true});
 for(const [target,key] of Object.entries(keys)){
  const manifest=JSON.parse(original['manifest.json']);
- manifest.key=key; manifest.version='1.0.2'; manifest.description='Citizen-controlled complaint form assistant for '+({'opera-gx':'Opera GX',chrome:'Chrome',edge:'Edge'}[target])+'.';
+ manifest.key=key; manifest.version='1.0.3'; manifest.content_scripts[0].matches=['https://cmhelpline.mp.gov.in/Public/OnlineComplaint.aspx*']; manifest.description='Citizen-controlled complaint form assistant for '+({'opera-gx':'Opera GX',chrome:'Chrome',edge:'Edge'}[target])+'.';
  manifest.externally_connectable.matches=origins.map(origin=>{const u=new URL(origin);return u.protocol+'//'+u.hostname+'/*'});
  let worker=original['worker.js'].replace('["http://localhost:4173"]',JSON.stringify(origins)).replace('browserTarget: "chrome"','browserTarget: '+JSON.stringify(target));
  if(!worker.includes(JSON.stringify(origins)) || !worker.includes('browserTarget: '+JSON.stringify(target)))throw new Error('Extension patch failed');
@@ -51,10 +51,35 @@ for(const [target,key] of Object.entries(keys)){
           } catch { await finish(job, { filledFields: [], issues: ["PORTAL_UNAVAILABLE"] }); return { ok: false }; }
         }
 `+retryCase);
+ function patchWorker(oldText,newText) {
+  if(!worker.includes(oldText)) throw new Error('Worker URL patch mismatch: '+oldText);
+  worker=worker.replace(oldText,newText);
+ }
+ patchWorker('var PORTAL_ORIGIN = new URL(PORTAL_URL).origin;', `var PORTAL_ORIGIN = new URL(PORTAL_URL).origin;
+  function isPortalUrl(value) {
+    if (typeof value !== "string") return false;
+    try {
+      const url = new URL(value);
+      if (url.origin + url.pathname !== PORTAL_URL || url.username || url.password || url.hash) return false;
+      const entries = [...url.searchParams.entries()];
+      return entries.length === 0 || (entries.length === 1 && entries[0][0] === "Agree" && entries[0][1] === "'Yes'");
+    } catch { return false; }
+  }`);
+ patchWorker('tab?.url !== PORTAL_URL','!isPortalUrl(tab?.url)');
+ patchWorker('tab?.url === PORTAL_URL || tab?.pendingUrl === PORTAL_URL','isPortalUrl(tab?.url) || isPortalUrl(tab?.pendingUrl)');
+ patchWorker('sender.url !== PORTAL_URL','!isPortalUrl(sender.url)');
+ patchWorker('message.type === "GB_CLAIM" && only(message, ["type"]) && job.state === "opening"','message.type === "GB_CLAIM" && only(message, ["type"]) && (job.state === "opening" || (job.state === "filling" && job.portalDocument !== sender.documentId))');
  const popupHtml=original['popup.html'].replace('<button id="copy"','<button id="retry" type="button" hidden>Retry autofill</button>\n        <button id="copy"');
  const popupJs=original['popup.js'].replace('    copy.hidden = !active;','    copy.hidden = !active;\n    el("retry").hidden = !active || ["opening", "filling"].includes(active.status.state);').replace('  review.addEventListener','  el("retry").addEventListener("click", async () => {\n    try { const r = await chrome.runtime.sendMessage({type:"GB_RETRY"}); if (!r?.ok) throw new Error(); await refresh(); } catch { feedback.textContent="Retry unavailable. Keep the original official form open, or send a fresh approved draft."; }\n  });\n  review.addEventListener').replace('The description must have 200\\u20131,000 characters for autofill.','Check the portal description length requirement before submitting.');
  if(!popupHtml.includes('id="retry"')||!popupJs.includes('GB_RETRY'))throw new Error('Retry popup patch mismatch');
- const archive=zip({...original,'manifest.json':JSON.stringify(manifest,null,2)+'\n','worker.js':worker,'content.js':readFileSync(new URL('../extension/portal-adapter-v102.js',import.meta.url),'utf8'),'popup.html':popupHtml,'popup.js':popupJs});
+ let adapter=readFileSync(new URL('../extension/portal-adapter-v102.js',import.meta.url),'utf8');
+ const portalGuard='const onPortal = () => location.origin + location.pathname === PORTAL && window.top === window;';
+ if(!adapter.includes(portalGuard)) throw new Error('Content URL patch mismatch');
+ adapter=adapter.replace(portalGuard,`const onPortal = () => {
+   const entries = [...new URL(location.href).searchParams.entries()];
+   return location.origin + location.pathname === PORTAL && !location.hash && window.top === window && (entries.length === 0 || (entries.length === 1 && entries[0][0] === 'Agree' && entries[0][1] === "'Yes'"));
+ };`);
+ const archive=zip({...original,'manifest.json':JSON.stringify(manifest,null,2)+'\n','worker.js':worker,'content.js':adapter,'popup.html':popupHtml,'popup.js':popupJs});
  writeFileSync(new URL('grievance-bridge-'+target+'.zip',out),archive);
  const id=[...createHash('sha256').update(Buffer.from(key,'base64')).digest('hex').slice(0,32)].map(c=>String.fromCharCode(97+parseInt(c,16))).join('');
  console.log('Built '+target+' ('+id+') '+archive.length+' bytes');
