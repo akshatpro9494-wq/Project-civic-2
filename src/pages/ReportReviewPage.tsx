@@ -340,7 +340,7 @@ export function ReportReviewPage() {
       setExtStatus(connection);
       if(connection.connection !== 'connected') throw new Error('Install the browser extension and test the connection first.');
       const result = await websiteExtensionBridge.sendDraft(payload,connection.target,progress => setExtResult(progress.state === 'opening' ? 'Opening the official portal…' : 'Checking supported fields…'));
-      setExtResult((result.filledFields.length ? 'Filled: '+result.filledFields.join(', ')+'. ' : 'No fields were automatically filled. ')+'Complete manually: '+result.manualFields.join(', ')+'. Review the official form and submit it yourself.');
+      setExtResult((result.filledFields.length ? 'Filled: '+result.filledFields.join(', ')+'. ' : 'No fields were automatically filled. ')+(result.issues.length ? 'Diagnostics: '+result.issues.join(', ')+'. ' : '')+'Complete manually: '+result.manualFields.join(', ')+'. Review the official form and submit it yourself.');
     } catch(err) { setExtResult(err instanceof Error ? err.message : 'Extension handoff failed. Use manual copy.'); }
     finally { setExtBusy(false); }
   };
