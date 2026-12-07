@@ -123,6 +123,9 @@ export function ReportReviewPage() {
     null,
   );
   const [extStatus, setExtStatus] = useState<ExtensionBridgeStatus | null>(null);
+  const [approvedSnapshot,setApprovedSnapshot] = useState<string|null>(null);
+  const [extBusy,setExtBusy] = useState(false);
+  const [extResult,setExtResult] = useState<string|null>(null);
 
   useEffect(() => {
     let active = true;
@@ -226,6 +229,14 @@ export function ReportReviewPage() {
     updatedAtIso: new Date().toISOString(),
   };
 
+  const handoffPayload = buildGrievancePayload(currentDraft);
+  const handoffKey = JSON.stringify(handoffPayload);
+  const extensionApproved = approved && approvedSnapshot === handoffKey;
+  useEffect(() => {
+    setApproved(false);
+    setApprovedSnapshot(null);
+  }, [category,subcategory,stateName,district,locality,subject,narrative,suggestedAuthority,language,portalId,complainantName]);
+
   const copyText = async (key: string, value: string) => {
     if (!value.trim()) return;
     try {
@@ -315,8 +326,23 @@ export function ReportReviewPage() {
   };
 
   const handleCheckExtension = async () => {
-    const result = await websiteExtensionBridge.detectConnection('chrome');
+    const result = await websiteExtensionBridge.detectAny();
     setExtStatus(result);
+  };
+
+  const handleSendExtension = async () => {
+    if (!extensionApproved || portalId !== 'mp-cm-helpline' || extBusy) return;
+    // Transfer exactly the snapshot explicitly approved by the citizen.
+    const payload = JSON.parse(handoffKey) as typeof handoffPayload;
+    setExtBusy(true);setExtResult(null);
+    try {
+      const connection = await websiteExtensionBridge.detectAny();
+      setExtStatus(connection);
+      if(connection.connection !== 'connected') throw new Error('Install the browser extension and test the connection first.');
+      const result = await websiteExtensionBridge.sendDraft(payload,connection.target,progress => setExtResult(progress.state === 'opening' ? 'Opening the official portal…' : 'Checking supported fields…'));
+      setExtResult((result.filledFields.length ? 'Filled: '+result.filledFields.join(', ')+'. ' : 'No fields were automatically filled. ')+'Complete manually: '+result.manualFields.join(', ')+'. Review the official form and submit it yourself.');
+    } catch(err) { setExtResult(err instanceof Error ? err.message : 'Extension handoff failed. Use manual copy.'); }
+    finally { setExtBusy(false); }
   };
 
   if (loading) {
@@ -347,8 +373,6 @@ export function ReportReviewPage() {
       </div>
     );
   }
-
-  const handoffPayload = buildGrievancePayload(currentDraft);
 
   return (
     <div className="cf-container py-10 sm:py-14 max-w-4xl space-y-8">
@@ -627,7 +651,7 @@ export function ReportReviewPage() {
           <input
             type="checkbox"
             checked={approved}
-            onChange={(e) => setApproved(e.target.checked)}
+            onChange={(e) => {setApproved(e.target.checked);setApprovedSnapshot(e.target.checked ? handoffKey : null);}}
             className="mt-1 accent-[var(--cf-color-accent)]"
           />
           <span>{t('review.citizenApprovalCheckbox')}</span>
@@ -657,7 +681,7 @@ export function ReportReviewPage() {
         <Alert
           tone="info"
           title={t('review.handoffHonestyTitle')}
-          description={t('review.handoffHonestyDesc')}
+          description={t('review.handoffProductionDesc', {defaultValue:'Grievance Bridge fills supported fields on the MP CM Helpline form. Review every field, complete verification, and submit yourself. Manual copy is always available.'})}
         />
 
         <div className="flex flex-wrap items-center gap-3">
@@ -682,7 +706,13 @@ export function ReportReviewPage() {
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             {t('review.checkExtension')}
           </GlassButton>
+          {portalId === 'mp-cm-helpline' && (
+            <Button disabled={!extensionApproved || extBusy || !subject.trim() || !narrative.trim() || !district.trim() || !stateName.trim()} onClick={() => void handleSendExtension()}>
+              {extBusy ? t('common.loading') : t('review.sendApprovedExtension', {defaultValue:'Send approved draft to extension'})}
+            </Button>
+          )}
         </div>
+        {extResult && <Alert tone="info" title={t('review.extensionResult', {defaultValue:'Extension result'})} description={extResult} />}
 
         {extStatus && (
           <Alert
