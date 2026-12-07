@@ -41,7 +41,7 @@ export function ExtensionsPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <SectionHeading
           eyebrow={t('extensions.eyebrow')}
-          title={t('extensions.title')}
+          title={t('extensions.title') + ' · ALPHA'}
           description={t('extensions.subtitle')}
         />
         <Link to={ROUTES.EXTENSIONS_SETUP} className="no-underline shrink-0">
@@ -50,9 +50,9 @@ export function ExtensionsPage() {
       </div>
 
       <Alert
-        tone="info"
-        title={t('extensions.setupGuide')}
-        description={t('extensions.installReady', {defaultValue:'Download the package for your browser, extract it and load the unpacked extension. Then test the connection.'})}
+        tone="warning"
+        title="Experimental alpha — Grievance Bridge"
+        description={t('extensions.alphaWarning', {defaultValue:'Live portal autofill is not yet reliable. Review every field and use manual copy if needed. Install only if you want to test this experimental feature.'})}
       />
 
       {/* Interactive Liquid Glass Browser Selector */}
