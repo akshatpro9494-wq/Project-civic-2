@@ -2,7 +2,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { brotliDecompressSync, deflateRawSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { patchPortalAdapter } from './portal-autofill-hotfix.mjs';
+
 const payload = readFileSync(new URL('../extension/production-payload.b64', import.meta.url), 'utf8').trim();
 if (createHash('sha256').update(payload).digest('hex') !== '676fbd4e3f5eab5bd308da206774b1192cf2b909a65934b38e28904fe86361d8') throw new Error('Supplied extension payload integrity check failed');
 const original = JSON.parse(brotliDecompressSync(Buffer.from(payload, 'base64')).toString('utf8'));
@@ -29,11 +29,32 @@ function zip(files) {
 const out = new URL('../public/downloads/', import.meta.url);mkdirSync(out,{recursive:true});
 for(const [target,key] of Object.entries(keys)){
  const manifest=JSON.parse(original['manifest.json']);
- manifest.key=key; manifest.version='1.0.1'; manifest.description='Citizen-controlled complaint form assistant for '+({'opera-gx':'Opera GX',chrome:'Chrome',edge:'Edge'}[target])+'.';
+ manifest.key=key; manifest.version='1.0.2'; manifest.description='Citizen-controlled complaint form assistant for '+({'opera-gx':'Opera GX',chrome:'Chrome',edge:'Edge'}[target])+'.';
  manifest.externally_connectable.matches=origins.map(origin=>{const u=new URL(origin);return u.protocol+'//'+u.hostname+'/*'});
- const worker=original['worker.js'].replace('["http://localhost:4173"]',JSON.stringify(origins)).replace('browserTarget: "chrome"','browserTarget: '+JSON.stringify(target));
+ let worker=original['worker.js'].replace('["http://localhost:4173"]',JSON.stringify(origins)).replace('browserTarget: "chrome"','browserTarget: '+JSON.stringify(target));
  if(!worker.includes(JSON.stringify(origins)) || !worker.includes('browserTarget: '+JSON.stringify(target)))throw new Error('Extension patch failed');
- const archive=zip({...original,'manifest.json':JSON.stringify(manifest,null,2)+'\n','worker.js':worker,'content.js':patchPortalAdapter(original['content.js'])});
+ const retryCase = '        case "GB_OPEN": {';
+ if (!worker.includes(retryCase)) throw new Error('Retry patch mismatch');
+ worker=worker.replace(retryCase,`        case "GB_RETRY": {
+          const job = await read();
+          if (!job?.draft || job.tabId === void 0 || job.state === "opening" || job.state === "filling") return { ok: false };
+          const tab = await chrome.tabs.get(job.tabId).catch(() => null);
+          if (tab?.url !== PORTAL_URL) return { ok: false };
+          job.state = "opening";
+          job.deadline = Math.min(job.expiresAt, Date.now() + OPEN_TIMEOUT);
+          delete job.portalDocument;
+          await save(job);
+          try {
+            const response = await chrome.tabs.sendMessage(job.tabId, { type: "GB_RETRY_FILL" }, { frameId: 0 });
+            if (!response?.ok) throw new Error("Content unavailable");
+            return { ok: true };
+          } catch { await finish(job, { filledFields: [], issues: ["PORTAL_UNAVAILABLE"] }); return { ok: false }; }
+        }
+`+retryCase);
+ const popupHtml=original['popup.html'].replace('<button id="copy"','<button id="retry" type="button" hidden>Retry autofill</button>\n        <button id="copy"');
+ const popupJs=original['popup.js'].replace('    copy.hidden = !active;','    copy.hidden = !active;\n    el("retry").hidden = !active || ["opening", "filling"].includes(active.status.state);').replace('  review.addEventListener','  el("retry").addEventListener("click", async () => {\n    try { const r = await chrome.runtime.sendMessage({type:"GB_RETRY"}); if (!r?.ok) throw new Error(); await refresh(); } catch { feedback.textContent="Retry unavailable. Keep the original official form open, or send a fresh approved draft."; }\n  });\n  review.addEventListener').replace('The description must have 200\\u20131,000 characters for autofill.','Check the portal description length requirement before submitting.');
+ if(!popupHtml.includes('id="retry"')||!popupJs.includes('GB_RETRY'))throw new Error('Retry popup patch mismatch');
+ const archive=zip({...original,'manifest.json':JSON.stringify(manifest,null,2)+'\n','worker.js':worker,'content.js':readFileSync(new URL('../extension/portal-adapter-v102.js',import.meta.url),'utf8'),'popup.html':popupHtml,'popup.js':popupJs});
  writeFileSync(new URL('grievance-bridge-'+target+'.zip',out),archive);
  const id=[...createHash('sha256').update(Buffer.from(key,'base64')).digest('hex').slice(0,32)].map(c=>String.fromCharCode(97+parseInt(c,16))).join('');
  console.log('Built '+target+' ('+id+') '+archive.length+' bytes');
