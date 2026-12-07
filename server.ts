@@ -10,7 +10,7 @@ import {
   verifyFreeModelAvailability,
 } from './server/freemodel.js';
 import { sanitizeForAI } from './server/privacyFilter.js';
-import { checkServerlessRateLimit, resolveClientIp } from './server/rateLimiter.js';
+import { checkDistributedRateLimit, resolveClientIp } from './server/rateLimiter.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = '0.0.0.0';
@@ -101,7 +101,7 @@ export function createApiApp(): Express {
     const clientIp = resolveClientIp(req);
     const rateKey = caller.uid ? `uid:${caller.uid}` : `ip:${clientIp}`;
 
-    const rate = checkServerlessRateLimit(rateKey, {
+    const rate = await checkDistributedRateLimit(rateKey, {
       windowMs: 10 * 60 * 1000,
       maxRequests: caller.uid ? 60 : 25,
       burstWindowMs: 60 * 1000,
