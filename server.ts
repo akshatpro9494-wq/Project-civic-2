@@ -2,8 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
-import { getApps, initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
 import { z } from 'zod';
 import { assessProblemSafety } from './src/lib/safetyLayer.js';
 import {
@@ -20,65 +18,39 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 const IS_VERCEL = process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV);
 const SERVER_DIR = path.dirname(fileURLToPath(import.meta.url));
 
-// Initialize Firebase Admin ONLY for verifyIdToken (requires no IAM role or local disk state)
-function resolveFirebaseProjectId(): string | undefined {
-  const envProjectId = (
-    process.env.FIREBASE_PROJECT_ID ||
-    process.env.VITE_FIREBASE_PROJECT_ID ||
-    ''
-  ).trim();
-  if (envProjectId && envProjectId !== 'remixed-project-id') {
-    return envProjectId;
-  }
-
-  const candidatePaths = [
-    path.resolve(process.cwd(), 'firebase-applet-config.json'),
-    path.resolve(SERVER_DIR, 'firebase-applet-config.json'),
-  ];
-
-  for (const cfgPath of candidatePaths) {
+// Firebase Identity Toolkit validates the supplied ID token against this project's Web API key.
+// This avoids loading the incompatible Firebase Admin transitive CommonJS/ESM dependency on Vercel.
+function resolveFirebaseWebKey(): string {
+  const configured = (process.env.FIREBASE_WEB_API_KEY || process.env.VITE_FIREBASE_API_KEY || '').trim();
+  if (configured) return configured;
+  for (const file of [path.resolve(process.cwd(), 'firebase-applet-config.json'), path.resolve(SERVER_DIR, 'firebase-applet-config.json')]) {
     try {
-      if (fs.existsSync(cfgPath)) {
-        const raw = JSON.parse(fs.readFileSync(cfgPath, 'utf-8')) as { projectId?: string };
-        if (raw.projectId && raw.projectId !== 'remixed-project-id') {
-          return raw.projectId;
-        }
-      }
-    } catch {
-      // Ignore malformed/unreadable config candidate and continue
-    }
+      const cfg = JSON.parse(fs.readFileSync(file, 'utf8')) as {apiKey?: string};
+      if (cfg.apiKey) return cfg.apiKey;
+    } catch { /* Try the other location. */ }
   }
-  return undefined;
+  return '';
 }
-
-const firebaseAdminProjectId = resolveFirebaseProjectId();
-if (firebaseAdminProjectId && getApps().length === 0) {
-  initializeApp({ projectId: firebaseAdminProjectId });
-}
-
+const firebaseWebKey = resolveFirebaseWebKey();
 interface VerifiedCaller {
   uid: string | null;
   emailVerified: boolean;
 }
-
 async function resolveOptionalCaller(req: Request): Promise<VerifiedCaller> {
   const header = req.headers.authorization;
-  if (!header || !header.startsWith('Bearer ') || !firebaseAdminProjectId) {
-    return { uid: null, emailVerified: false };
-  }
-  const token = header.slice('Bearer '.length).trim();
-  if (!token) {
-    return { uid: null, emailVerified: false };
-  }
+  if (!header?.startsWith('Bearer ') || !firebaseWebKey) return {uid:null,emailVerified:false};
+  const token = header.slice(7).trim();
+  if (!token || token.length > 8192) return {uid:null,emailVerified:false};
   try {
-    const decoded = await getAuth().verifyIdToken(token);
-    return {
-      uid: decoded.uid,
-      emailVerified: Boolean(decoded.email_verified),
-    };
-  } catch {
-    return { uid: null, emailVerified: false };
-  }
+    const response = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+encodeURIComponent(firebaseWebKey), {
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:token}),signal:AbortSignal.timeout(5000)
+    });
+    if (!response.ok) return {uid:null,emailVerified:false};
+    const body = await response.json() as {users?: Array<{localId?:string;emailVerified?:boolean;disabled?:boolean}>};
+    const user = body.users?.[0];
+    if (!user?.localId || user.disabled) return {uid:null,emailVerified:false};
+    return {uid:user.localId,emailVerified:Boolean(user.emailVerified)};
+  } catch { return {uid:null,emailVerified:false}; }
 }
 
 const AssistRequestSchema = z
