@@ -1,0 +1,247 @@
+/* ==========================================================================
+ * Civic Fluid 1.0 — Semantic Design Tokens
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Brand & Accent */
+  --cf-color-primary: #111113;
+  --cf-color-on-primary: #ffffff;
+  --cf-color-accent: #0066cc;
+  --cf-color-accent-hover: #0055b3;
+  --cf-color-accent-active: #004499;
+  --cf-color-on-accent: #ffffff;
+  --cf-color-accent-subtle: rgba(0, 102, 204, 0.1);
+
+  /* Surfaces & Canvas */
+  --cf-bg-canvas: #f5f5f7;
+  --cf-bg-surface: #ffffff;
+  --cf-bg-surface-elevated: #ffffff;
+  --cf-bg-surface-muted: #eceef2;
+  --cf-bg-hover: rgba(17, 17, 19, 0.04);
+  --cf-bg-active: rgba(17, 17, 19, 0.08);
+
+  /* Text Hierarchy */
+  --cf-text-primary: #1d1d1f;
+  --cf-text-secondary: #6e6e73;
+  --cf-text-tertiary: #86868b;
+  --cf-text-inverse: #ffffff;
+
+  /* Borders */
+  --cf-border-default: #d9dce3;
+  --cf-border-subtle: rgba(29, 29, 31, 0.08);
+  --cf-border-strong: rgba(29, 29, 31, 0.22);
+
+  /* Semantic Status */
+  --cf-status-success: #1f7a34;
+  --cf-status-success-bg: rgba(31, 122, 52, 0.1);
+  --cf-status-warning: #a14b06;
+  --cf-status-warning-bg: rgba(161, 75, 6, 0.1);
+  --cf-status-emergency: #c52232;
+  --cf-status-emergency-bg: rgba(197, 34, 50, 0.1);
+  --cf-status-info: #0066cc;
+  --cf-status-info-bg: rgba(0, 102, 204, 0.08);
+
+  /* Typography */
+  --cf-font-sans:
+    'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Helvetica, Arial, sans-serif;
+  --cf-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --cf-text-xs: 0.75rem;
+  --cf-text-sm: 0.875rem;
+  --cf-text-base: 1rem;
+  --cf-text-lg: 1.125rem;
+  --cf-text-xl: 1.25rem;
+  --cf-text-2xl: 1.5rem;
+  --cf-text-3xl: clamp(1.75rem, 3.2vw, 2.35rem);
+  --cf-text-hero: clamp(2.35rem, 5.2vw, 3.85rem);
+
+  --cf-leading-tight: 1.08;
+  --cf-leading-snug: 1.25;
+  --cf-leading-normal: 1.55;
+  --cf-leading-relaxed: 1.68;
+
+  /* Spacing Scale */
+  --cf-space-1: 0.25rem;
+  --cf-space-2: 0.5rem;
+  --cf-space-3: 0.75rem;
+  --cf-space-4: 1rem;
+  --cf-space-5: 1.25rem;
+  --cf-space-6: 1.5rem;
+  --cf-space-8: 2rem;
+  --cf-space-10: 2.5rem;
+  --cf-space-12: 3rem;
+  --cf-space-16: 4rem;
+
+  /* Border Radii */
+  --cf-radius-sm: 0.5rem;
+  --cf-radius-md: 0.75rem;
+  --cf-radius-lg: 1rem;
+  --cf-radius-xl: 1.5rem;
+  --cf-radius-pill: 9999px;
+
+  /* Elevation */
+  --cf-shadow-sm: 0 1px 2px rgba(17, 17, 19, 0.04);
+  --cf-shadow-md: 0 8px 24px rgba(17, 17, 19, 0.06), 0 1px 3px rgba(17, 17, 19, 0.04);
+  --cf-shadow-lg: 0 18px 42px rgba(17, 17, 19, 0.09), 0 2px 8px rgba(17, 17, 19, 0.05);
+
+  /* Focus Indicators */
+  --cf-focus-ring-color: #0066cc;
+  --cf-focus-ring-width: 2px;
+  --cf-focus-ring-offset: 2px;
+
+  /* Motion */
+  --cf-duration-fast: 140ms;
+  --cf-duration-normal: 240ms;
+  --cf-duration-slow: 360ms;
+  --cf-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --cf-ease-spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+
+  /* Active Liquid Glass Material Tokens (Balanced default) */
+  --cf-glass-bg: rgba(255, 255, 255, 0.74);
+  --cf-glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --cf-glass-bg-subtle: rgba(255, 255, 255, 0.58);
+  --cf-glass-border: rgba(255, 255, 255, 0.7);
+  --cf-glass-edge-highlight: rgba(255, 255, 255, 0.95);
+  --cf-glass-edge-bottom: rgba(217, 220, 227, 0.55);
+  --cf-glass-outer-stroke: rgba(17, 17, 19, 0.09);
+  --cf-glass-blur: 16px;
+  --cf-glass-saturate: 165%;
+  --cf-glass-pointer-glow: rgba(255, 255, 255, 0.65);
+  --cf-glass-pointer-accent: rgba(0, 102, 204, 0.07);
+  --cf-glass-shadow:
+    0 10px 30px rgba(17, 17, 19, 0.07),
+    0 1px 3px rgba(17, 17, 19, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --cf-glass-indicator-bg: #ffffff;
+  --cf-glass-indicator-shadow: 0 2px 8px rgba(17, 17, 19, 0.08), 0 1px 2px rgba(17, 17, 19, 0.05);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --cf-color-primary: #f5f5f7;
+  --cf-color-on-primary: #111113;
+  --cf-color-accent: #409cff;
+  --cf-color-accent-hover: #60aeff;
+  --cf-color-accent-active: #2588f5;
+  --cf-color-on-accent: #080809;
+  --cf-color-accent-subtle: rgba(64, 156, 255, 0.16);
+
+  --cf-bg-canvas: #080809;
+  --cf-bg-surface: #1c1c1e;
+  --cf-bg-surface-elevated: #2c2c2e;
+  --cf-bg-surface-muted: #242426;
+  --cf-bg-hover: rgba(245, 245, 247, 0.07);
+  --cf-bg-active: rgba(245, 245, 247, 0.14);
+
+  --cf-text-primary: #f5f5f7;
+  --cf-text-secondary: #a1a1aa;
+  --cf-text-tertiary: #71717a;
+  --cf-text-inverse: #080809;
+
+  --cf-border-default: #414147;
+  --cf-border-subtle: rgba(245, 245, 247, 0.1);
+  --cf-border-strong: rgba(245, 245, 247, 0.25);
+
+  --cf-status-success: #34c759;
+  --cf-status-success-bg: rgba(52, 199, 89, 0.15);
+  --cf-status-warning: #fbbf24;
+  --cf-status-warning-bg: rgba(251, 191, 36, 0.15);
+  --cf-status-emergency: #ff5768;
+  --cf-status-emergency-bg: rgba(255, 87, 104, 0.15);
+  --cf-status-info: #409cff;
+  --cf-status-info-bg: rgba(64, 156, 255, 0.14);
+
+  --cf-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --cf-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.48), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --cf-shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.6), 0 2px 10px rgba(0, 0, 0, 0.45);
+
+  --cf-focus-ring-color: #409cff;
+
+  --cf-glass-bg: rgba(28, 28, 30, 0.72);
+  --cf-glass-bg-strong: rgba(44, 44, 46, 0.84);
+  --cf-glass-bg-subtle: rgba(28, 28, 30, 0.56);
+  --cf-glass-border: rgba(255, 255, 255, 0.15);
+  --cf-glass-edge-highlight: rgba(255, 255, 255, 0.26);
+  --cf-glass-edge-bottom: rgba(255, 255, 255, 0.06);
+  --cf-glass-outer-stroke: rgba(255, 255, 255, 0.11);
+  --cf-glass-pointer-glow: rgba(255, 255, 255, 0.14);
+  --cf-glass-pointer-accent: rgba(64, 156, 255, 0.12);
+  --cf-glass-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --cf-glass-indicator-bg: #2c2c2e;
+  --cf-glass-indicator-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Material Quality Modes */
+[data-material-quality='enhanced'] {
+  --cf-glass-blur: 24px;
+  --cf-glass-saturate: 190%;
+}
+
+[data-material-quality='balanced'] {
+  --cf-glass-blur: 14px;
+  --cf-glass-saturate: 155%;
+}
+
+[data-material-quality='essential'] {
+  --cf-glass-blur: 0px;
+  --cf-glass-saturate: 100%;
+  --cf-glass-bg: var(--cf-bg-surface);
+  --cf-glass-bg-strong: var(--cf-bg-surface-elevated);
+  --cf-glass-bg-subtle: var(--cf-bg-surface);
+  --cf-glass-border: var(--cf-border-default);
+  --cf-glass-edge-highlight: transparent;
+  --cf-glass-edge-bottom: transparent;
+  --cf-glass-pointer-glow: transparent;
+  --cf-glass-pointer-accent: transparent;
+  --cf-glass-shadow: var(--cf-shadow-sm);
+}
+
+/* Reduced Transparency Support */
+[data-reduced-transparency='true'] {
+  --cf-glass-blur: 0px;
+  --cf-glass-saturate: 100%;
+  --cf-glass-bg: var(--cf-bg-surface);
+  --cf-glass-bg-strong: var(--cf-bg-surface-elevated);
+  --cf-glass-bg-subtle: var(--cf-bg-surface);
+  --cf-glass-border: var(--cf-border-default);
+  --cf-glass-edge-highlight: transparent;
+  --cf-glass-edge-bottom: transparent;
+  --cf-glass-pointer-glow: transparent;
+  --cf-glass-pointer-accent: transparent;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --cf-glass-blur: 0px;
+    --cf-glass-saturate: 100%;
+    --cf-glass-bg: var(--cf-bg-surface);
+    --cf-glass-bg-strong: var(--cf-bg-surface-elevated);
+    --cf-glass-bg-subtle: var(--cf-bg-surface);
+    --cf-glass-border: var(--cf-border-default);
+    --cf-glass-edge-highlight: transparent;
+    --cf-glass-edge-bottom: transparent;
+    --cf-glass-pointer-glow: transparent;
+    --cf-glass-pointer-accent: transparent;
+  }
+}
+
+/* Reduced Motion Support */
+[data-reduced-motion='true'] {
+  --cf-duration-fast: 0ms;
+  --cf-duration-normal: 0ms;
+  --cf-duration-slow: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --cf-duration-fast: 0ms;
+    --cf-duration-normal: 0ms;
+    --cf-duration-slow: 0ms;
+  }
+}

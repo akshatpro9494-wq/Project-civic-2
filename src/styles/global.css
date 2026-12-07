@@ -1,0 +1,99 @@
+@import 'tailwindcss';
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
+@import './tokens.css';
+@import './glass.css';
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-family: var(--cf-font-sans);
+    font-size: 16px;
+    line-height: var(--cf-leading-normal);
+    color: var(--cf-text-primary);
+    background-color: var(--cf-bg-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  [data-reduced-motion='true'] {
+    scroll-behavior: auto;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--cf-bg-canvas);
+    color: var(--cf-text-primary);
+    overflow-x: hidden;
+    transition:
+      background-color var(--cf-duration-normal) var(--cf-ease-standard),
+      color var(--cf-duration-normal) var(--cf-ease-standard);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  /* Accessible keyboard focus indicator */
+  :focus-visible {
+    outline: var(--cf-focus-ring-width) solid var(--cf-focus-ring-color);
+    outline-offset: var(--cf-focus-ring-offset);
+  }
+
+  /* Ensure Devanagari text has comfortable line height and never clips */
+  :lang(hi) {
+    line-height: 1.65;
+  }
+}
+
+.cf-container {
+  width: 100%;
+  max-width: 74rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2.25rem);
+}
+
+.cf-surface-card {
+  background-color: var(--cf-bg-surface);
+  border: 1px solid var(--cf-border-default);
+  border-radius: var(--cf-radius-xl);
+  box-shadow: var(--cf-shadow-sm);
+}
+
+.cf-surface-elevated {
+  background-color: var(--cf-bg-surface-elevated);
+  border: 1px solid var(--cf-border-default);
+  border-radius: var(--cf-radius-xl);
+  box-shadow: var(--cf-shadow-md);
+}
+
+.cf-tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

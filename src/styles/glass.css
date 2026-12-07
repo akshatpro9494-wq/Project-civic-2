@@ -1,0 +1,135 @@
+/* ==========================================================================
+ * Civic Fluid 1.0 — Active Liquid Glass Material Layer
+ * Specular optical edge highlights, pointer-responsive lighting, and tactile
+ * spring press compression with automatic opaque fallbacks.
+ * ========================================================================== */
+
+.cf-glass {
+  position: relative;
+  background-color: var(--cf-glass-bg);
+  border: 1px solid var(--cf-glass-outer-stroke);
+  box-shadow: var(--cf-glass-shadow);
+  transition:
+    transform var(--cf-duration-fast) var(--cf-ease-spring),
+    background-color var(--cf-duration-fast) var(--cf-ease-standard),
+    border-color var(--cf-duration-fast) var(--cf-ease-standard),
+    box-shadow var(--cf-duration-normal) var(--cf-ease-standard);
+}
+
+/* Optical rim specular refraction highlight */
+.cf-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    145deg,
+    var(--cf-glass-edge-highlight) 0%,
+    transparent 38%,
+    transparent 68%,
+    var(--cf-glass-edge-bottom) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.9;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .cf-glass {
+    -webkit-backdrop-filter: blur(var(--cf-glass-blur)) saturate(var(--cf-glass-saturate));
+    backdrop-filter: blur(var(--cf-glass-blur)) saturate(var(--cf-glass-saturate));
+  }
+}
+
+.cf-glass--subtle {
+  background-color: var(--cf-glass-bg-subtle);
+}
+
+.cf-glass--strong {
+  background-color: var(--cf-glass-bg-strong);
+}
+
+[data-scrolled='true'] .cf-glass--strong {
+  box-shadow: var(--cf-shadow-lg), inset 0 1px 0 var(--cf-glass-edge-highlight);
+  border-color: var(--cf-border-strong);
+}
+
+[data-material-quality='essential'] .cf-glass::after,
+[data-reduced-transparency='true'] .cf-glass::after {
+  display: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cf-glass::after {
+    display: none;
+  }
+}
+
+/* Pointer-responsive local highlight (Enhanced & Balanced only, disabled in Essential) */
+.cf-glass-interactive {
+  overflow: hidden;
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+  --pointer-active: 0;
+}
+
+.cf-glass-interactive::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: var(--pointer-active);
+  background:
+    radial-gradient(
+      200px circle at var(--pointer-x) var(--pointer-y),
+      var(--cf-glass-pointer-glow),
+      transparent 68%
+    ),
+    radial-gradient(
+      140px circle at var(--pointer-x) var(--pointer-y),
+      var(--cf-glass-pointer-accent),
+      transparent 75%
+    );
+  transition: opacity var(--cf-duration-normal) var(--cf-ease-standard);
+  will-change: opacity;
+}
+
+[data-material-quality='essential'] .cf-glass-interactive::before,
+[data-reduced-transparency='true'] .cf-glass-interactive::before {
+  display: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cf-glass-interactive::before {
+    display: none;
+  }
+}
+
+/* Tactile press compression & subtle hover lift (GPU transform only) */
+.cf-glass-pressable:hover:not(:disabled):not([aria-disabled='true']) {
+  transform: translateY(-1px);
+}
+
+.cf-glass-pressable:active:not(:disabled):not([aria-disabled='true']) {
+  transform: scale(0.975);
+}
+
+[data-reduced-motion='true'] .cf-glass-pressable:hover,
+[data-reduced-motion='true'] .cf-glass-pressable:active,
+[data-material-quality='essential'] .cf-glass-pressable:hover,
+[data-material-quality='essential'] .cf-glass-pressable:active {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-glass-pressable:hover,
+  .cf-glass-pressable:active {
+    transform: none;
+  }
+}

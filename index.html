@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="civic. — Independent AI Citizen Assistance & Grievance Platform. Describe your issue, get practical steps, and prepare structured grievances."
+    />
+    <meta property="og:title" content="civic. — Every problem. A way forward." />
+    <meta
+      property="og:description"
+      content="Independent AI Citizen Assistance & Grievance Platform. Describe your issue, get practical steps, and prepare structured grievances."
+    />
+    <title>civic. — Every problem. A way forward.</title>
+    <script>
+      (function () {
+        try {
+          var raw = window.localStorage.getItem('civic.user_preferences.v1');
+          var prefs = raw ? JSON.parse(raw) : {};
+          var theme = prefs && (prefs.theme === 'light' || prefs.theme === 'dark' || prefs.theme === 'system')
+            ? prefs.theme
+            : 'system';
+          var systemDark =
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var resolved = theme === 'system' ? (systemDark ? 'dark' : 'light') : theme;
+          var quality =
+            prefs && (prefs.materialQuality === 'enhanced' || prefs.materialQuality === 'balanced' || prefs.materialQuality === 'essential')
+              ? prefs.materialQuality
+              : 'balanced';
+          var reducedMotion = Boolean(prefs && prefs.reducedMotion);
+          var reducedTransparency = Boolean(prefs && prefs.reducedTransparency);
+          var locale = prefs && prefs.locale === 'hi' ? 'hi' : 'en';
+          var root = document.documentElement;
+          root.setAttribute('data-theme', resolved);
+          root.classList.toggle('dark', resolved === 'dark');
+          root.setAttribute('data-material-quality', quality);
+          root.setAttribute('data-reduced-motion', String(reducedMotion));
+          root.setAttribute('data-reduced-transparency', String(reducedTransparency));
+          root.setAttribute('lang', locale);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,275 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'akshatpro9494@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['education', 'health_awareness', 'public_safety', 'civic_issues', 'other'];
+    }
+
+    function isValidUrgency(u) {
+      return u in ['routine', 'time_sensitive', 'emergency', 'uncertain'];
+    }
+
+    function isValidGrievanceStatus(s) {
+      return s in [
+        'local_draft',
+        'ready_for_review',
+        'ready_for_handoff',
+        'official_portal_opened',
+        'partially_filled',
+        'awaiting_verification',
+        'user_reported_submission',
+        'officially_confirmed_submission'
+      ];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && (!('email' in data) || (data.email is string && data.email.size() <= 200))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCitizenReport(data, userId, reportId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'title', 'category', 'urgency',
+          'problemSummary', 'description', 'status',
+          'sharedAnonymouslyToCommunity', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'title', 'category', 'secondaryCategories', 'urgency',
+          'problemSummary', 'description', 'actionSteps', 'verifiedResourceIds',
+          'grievanceDraft', 'status', 'officialReferenceNumber',
+          'sharedAnonymouslyToCommunity', 'createdAt', 'updatedAt'
+        ])
+        && data.id == reportId
+        && isValidId(data.id)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && isValidCategory(data.category)
+        && (!('secondaryCategories' in data) || (
+          data.secondaryCategories is list && data.secondaryCategories.size() <= 4
+          && (data.secondaryCategories.size() == 0 || data.secondaryCategories[0] is string)
+        ))
+        && isValidUrgency(data.urgency)
+        && data.problemSummary is string && data.problemSummary.size() >= 1 && data.problemSummary.size() <= 4000
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 5000
+        && (!('actionSteps' in data) || (
+          data.actionSteps is list && data.actionSteps.size() <= 3
+          && (data.actionSteps.size() == 0 || data.actionSteps[0] is map)
+        ))
+        && (!('verifiedResourceIds' in data) || (
+          data.verifiedResourceIds is list && data.verifiedResourceIds.size() <= 10
+          && (data.verifiedResourceIds.size() == 0 || data.verifiedResourceIds[0] is string)
+        ))
+        && (!('grievanceDraft' in data) || (data.grievanceDraft is map && data.grievanceDraft.keys().size() <= 16))
+        && isValidGrievanceStatus(data.status)
+        && (!('officialReferenceNumber' in data) || (data.officialReferenceNumber is string && data.officialReferenceNumber.size() <= 120))
+        && data.sharedAnonymouslyToCommunity is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedConversation(data, userId, conversationId) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'language', 'messages', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'title', 'language', 'messages', 'latestAnalysis', 'createdAt', 'updatedAt'])
+        && data.id == conversationId
+        && isValidId(data.id)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.language in ['en', 'hi', 'hinglish']
+        && data.messages is list && data.messages.size() >= 1 && data.messages.size() <= 50
+        && data.messages[0] is map
+        && (!('latestAnalysis' in data) || (data.latestAnalysis is map && data.latestAnalysis.keys().size() <= 16))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResource(data, resourceId) {
+      return data.keys().hasAll([
+          'id', 'name', 'category', 'purpose', 'jurisdiction',
+          'officialUrl', 'sourceUrl', 'verificationDate',
+          'descriptionEn', 'descriptionHi', 'active',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'category', 'purpose', 'jurisdiction',
+          'officialUrl', 'registrationUrl', 'helplineNumber',
+          'sourceUrl', 'verificationDate', 'descriptionEn',
+          'descriptionHi', 'active', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.id == resourceId
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 200
+        && isValidCategory(data.category)
+        && data.purpose is string && data.purpose.size() >= 1 && data.purpose.size() <= 600
+        && data.jurisdiction is string && data.jurisdiction.size() >= 1 && data.jurisdiction.size() <= 200
+        && data.officialUrl is string && data.officialUrl.size() >= 8 && data.officialUrl.size() <= 500 && data.officialUrl.matches('^https?://.*')
+        && (!('registrationUrl' in data) || (data.registrationUrl is string && data.registrationUrl.size() <= 500 && data.registrationUrl.matches('^https?://.*')))
+        && (!('helplineNumber' in data) || (data.helplineNumber is string && data.helplineNumber.size() <= 60))
+        && data.sourceUrl is string && data.sourceUrl.size() >= 8 && data.sourceUrl.size() <= 500 && data.sourceUrl.matches('^https?://.*')
+        && data.verificationDate is string && data.verificationDate.size() >= 1 && data.verificationDate.size() <= 40
+        && data.descriptionEn is string && data.descriptionEn.size() >= 1 && data.descriptionEn.size() <= 1000
+        && data.descriptionHi is string && data.descriptionHi.size() >= 1 && data.descriptionHi.size() <= 1000
+        && data.active is bool
+        && data.updatedByUid is string && data.updatedByUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityEntry(data, entryId) {
+      return data.keys().hasAll(['id', 'category', 'urgency', 'state', 'dateBucket', 'sourceType', 'createdAt'])
+        && data.keys().hasOnly(['id', 'category', 'urgency', 'state', 'district', 'dateBucket', 'sourceType', 'createdAt'])
+        && data.id == entryId
+        && isValidId(data.id)
+        && isValidCategory(data.category)
+        && isValidUrgency(data.urgency)
+        && data.state is string && data.state.size() >= 1 && data.state.size() <= 100
+        && (!('district' in data) || (data.district is string && data.district.size() <= 100))
+        && data.dateBucket is string && data.dateBucket.size() == 10 && data.dateBucket.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.sourceType == 'voluntary_citizen'
+        && data.createdAt is timestamp;
+    }
+
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /reports/{reportId} {
+        allow get: if isValidId(userId) && isValidId(reportId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(reportId) && isOwner(userId)
+          && isValidCitizenReport(incoming(), userId, reportId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(reportId) && isOwner(userId)
+          && isValidCitizenReport(incoming(), userId, reportId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && existing().status != 'officially_confirmed_submission'
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'category', 'secondaryCategories', 'urgency',
+            'problemSummary', 'description', 'actionSteps', 'verifiedResourceIds',
+            'grievanceDraft', 'status', 'officialReferenceNumber',
+            'sharedAnonymouslyToCommunity', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(reportId) && isOwner(userId);
+      }
+
+      match /conversations/{conversationId} {
+        allow get: if isValidId(userId) && isValidId(conversationId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(conversationId) && isOwner(userId)
+          && isValidSavedConversation(incoming(), userId, conversationId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(conversationId) && isOwner(userId)
+          && isValidSavedConversation(incoming(), userId, conversationId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'language', 'messages', 'latestAnalysis', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(conversationId) && isOwner(userId);
+      }
+    }
+
+    match /verified_resources/{resourceId} {
+      allow get: if isValidId(resourceId) && (existing().active == true || isAdmin());
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isValidId(resourceId) && isAdmin()
+        && isValidResource(incoming(), resourceId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(resourceId) && isAdmin()
+        && isValidResource(incoming(), resourceId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'purpose', 'jurisdiction',
+          'officialUrl', 'registrationUrl', 'helplineNumber',
+          'sourceUrl', 'verificationDate', 'descriptionEn',
+          'descriptionHi', 'active', 'updatedByUid', 'updatedAt'
+        ]);
+      allow delete: if isValidId(resourceId) && isAdmin();
+    }
+
+    match /community_reports/{entryId} {
+      allow get: if isValidId(entryId) && existing().sourceType == 'voluntary_citizen';
+      allow list: if existing().sourceType == 'voluntary_citizen';
+      allow create: if isValidId(entryId) && isVerifiedUser()
+        && isValidCommunityEntry(incoming(), entryId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(entryId) && isAdmin();
+    }
+
+    match /test/{docId} {
+      allow get: if isSignedIn();
+      allow list, write: if false;
+    }
+  }
+}

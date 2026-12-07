@@ -1,0 +1,14 @@
+{
+  "_comment": "STAGE 1 DEVELOPMENT SCAFFOLDING TEMPLATE ONLY — NOT A PACKAGED EXTENSION.",
+  "manifest_version": 3,
+  "name": "civic. Grievance Bridge (Dev Scaffolding)",
+  "version": "0.1.0",
+  "description": "Citizen-approved grievance field handoff helper for supported public portals.",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": [
+    "https://cmhelpline.mp.gov.in/*"
+  ],
+  "action": {
+    "default_title": "civic. Grievance Bridge"
+  }
+}

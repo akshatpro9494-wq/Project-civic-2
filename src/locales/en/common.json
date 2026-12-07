@@ -1,0 +1,496 @@
+{
+  "brand": {
+    "name": "civic.",
+    "tagline": "Independent AI Citizen Assistance",
+    "disclaimer": "civic. is an independent citizen assistance service, not an official government application."
+  },
+  "nav": {
+    "home": "Home",
+    "assistant": "Assistant",
+    "report": "Report",
+    "resources": "Resources",
+    "community": "Community",
+    "extensions": "Extensions",
+    "myReports": "My Reports",
+    "settings": "Settings",
+    "howItWorks": "How It Works",
+    "privacy": "Privacy",
+    "signIn": "Sign In",
+    "primaryNavLabel": "Primary navigation",
+    "mobileNavLabel": "Mobile navigation"
+  },
+  "common": {
+    "loading": "Loading...",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "reset": "Reset",
+    "retry": "Retry"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "hi": "हिन्दी"
+  },
+  "categories": {
+    "education": "Education",
+    "health_awareness": "Health Awareness",
+    "public_safety": "Public Safety",
+    "civic_issues": "Civic Issues",
+    "other": "Other"
+  },
+  "urgency": {
+    "routine": "Routine",
+    "time_sensitive": "Time-sensitive",
+    "emergency": "Emergency",
+    "uncertain": "Uncertain urgency"
+  },
+  "statuses": {
+    "local_draft": "Local draft",
+    "ready_for_review": "Ready for review",
+    "ready_for_handoff": "Approved for handoff",
+    "official_portal_opened": "Official portal opened (not yet confirmed submitted)",
+    "partially_filled": "Partially filled",
+    "awaiting_verification": "Awaiting manual verification",
+    "user_reported_submission": "User-reported submission",
+    "officially_confirmed_submission": "Officially confirmed submission"
+  },
+  "home": {
+    "heroEyebrow": "Citizen Assistance & Grievance Platform",
+    "heroTitle": "Every problem. A way forward.",
+    "heroSubtitle": "Describe a civic, safety, health-awareness, or education issue in plain words. Get structured next steps and prepare official grievance drafts without losing your way.",
+    "composerPlaceholder": "Describe the issue you are facing (for example: street lighting out on MG Road for 2 weeks, or school scholarship portal error)...",
+    "composerInputLabel": "Describe your problem",
+    "getAssistance": "Get assistance",
+    "categoriesHeading": "Focus areas",
+    "categories": {
+      "education": {
+        "title": "Education",
+        "description": "School access, scholarships, certificates, and public learning support."
+      },
+      "health_awareness": {
+        "title": "Health Awareness",
+        "description": "Public health guidance, clinic directories, and awareness resources."
+      },
+      "public_safety": {
+        "title": "Public Safety",
+        "description": "Hazard reporting, emergency contacts, and local safety escalation."
+      },
+      "civic_issues": {
+        "title": "Civic Issues",
+        "description": "Water, sanitation, roads, electricity, and municipal grievances."
+      }
+    },
+    "bridge": {
+      "eyebrow": "Grievance Bridge",
+      "title": "Prepare locally. Submit on official portals yourself.",
+      "description": "civic. helps structure your complaint draft and guides you to the right official portal. You always review every field and submit manually—never automated behind your back.",
+      "exploreExtensions": "Explore browser extensions",
+      "learnHowItWorks": "See how it works",
+      "imageAlt": "Indian citizen preparing structured grievance notes on a laptop and tablet at a sunlit wooden desk",
+      "imageCaption": "Drafted at home under your full control before opening MP CM Helpline (181) or CPGRAMS."
+    },
+    "media": {
+      "heroAlt": "Modern Indian city boulevard with landscaped walkways, street lighting, and transit infrastructure in morning light",
+      "heroCaption": "Built for real civic workflows across Indian cities, towns, and rural districts.",
+      "developmentEyebrow": "Civic Development",
+      "developmentTitle": "Clear reporting for everyday public infrastructure.",
+      "developmentDescription": "From municipal drainage and road repairs to public transit access and ward-level services, organize every detail cleanly before raising your concern.",
+      "developmentAlt": "Clean urban road, stormwater drainage grates, green median, and modern transit shelter in an Indian city",
+      "startManualReport": "Start a structured report",
+      "educationAlt": "Indian students collaborating with textbooks and laptops in a bright public library",
+      "healthAlt": "Physician reviewing health awareness guidance with a citizen at a calm primary healthcare desk",
+      "safetyAlt": "Indian neighborhood civic park with paved pathways, solar streetlighting, and community space",
+      "civicAlt": "Modern civic street infrastructure, drainage, and transit access in an Indian city"
+    },
+    "focusDetails": {
+      "expandPrompt": "View what civic. helps prepare",
+      "hidePrompt": "Hide details",
+      "startFocus": "Draft an issue in this area",
+      "education": "Organize scholarship portal errors, school admission queries, certificate delays, and verified learning links (DIKSHA, SWAYAM, NSP).",
+      "health_awareness": "Surface calm public health guidance, Tele-MANAS (14416) wellness resources, and local clinic escalation paths—never medical diagnosis.",
+      "public_safety": "Immediate safety-first surfacing for 112 emergency services and 1930 cyber fraud reporting before drafting local follow-up steps.",
+      "civic_issues": "Structure ward, landmark, and authority details for municipal water, sanitation, roads, and streetlighting grievances."
+    },
+    "progress": {
+      "label": "Grievance preparation progress",
+      "stepDescribe": "Describe issue",
+      "stepAnalyze": "Structure & review",
+      "stepHandoff": "Portal handoff"
+    }
+  },
+  "assistant": {
+    "title": "AI Assistant",
+    "newConversation": "New conversation",
+    "conversationsHeading": "Conversations",
+    "saveConversation": "Save conversation",
+    "savedThreadsHeading": "Saved conversations",
+    "noSavedThreads": "No saved conversations yet.",
+    "conversationSaved": "Conversation saved to your private account.",
+    "reportSaved": "Saved to My Reports in Firestore.",
+    "guestPersistenceNote": "Sign in with Google to save conversations and reports across sessions.",
+    "localIdentityHeading": "Complainant & Location Context",
+    "grievanceConsentLabel": "I consent to send my provided name, location, and incident details to the third-party AI provider (FreeModel / Claude) for grievance drafting. Passwords, OTPs, and government ID numbers are always excluded.",
+    "optionalPlaceholder": "Optional",
+    "emptyTitle": "Start a structured assistance session",
+    "emptyDescription": "Describe your issue in English, Hindi, or Hinglish to get three practical steps, verified public resources, and an editable grievance draft.",
+    "unavailableTitle": "AI API configuration required",
+    "unavailableDescription": "FREEMODEL_API_KEY is not configured in server secrets yet. Verified emergency resources and manual reporting remain available.",
+    "configRequiredBadge": "AI Config Required",
+    "aiNoticeTitle": "Third-party AI processing notice",
+    "aiNoticeDesc": "Messages are processed server-side via FreeModel (claude-haiku-5.5). Passwords, OTPs, API keys, financial numbers, and government ID numbers are stripped before transmission. AI outputs are informational and must be reviewed by you.",
+    "composerPlaceholder": "Type your question or issue details (English, Hindi, or Hinglish)...",
+    "send": "Send",
+    "sending": "Sending...",
+    "thinking": "Analyzing issue and preparing structured steps...",
+    "youLabel": "You",
+    "errorTitle": "Assistant request could not complete",
+    "correctCategory": "Correct category",
+    "summaryHeading": "Problem summary",
+    "stepsHeading": "Three practical action steps",
+    "followUpHeading": "Suggested follow-up details",
+    "verifiedResourcesHeading": "Verified official resources",
+    "reviewAndPrepareGrievance": "Review & Prepare Grievance",
+    "saveToMyReports": "Save to My Reports",
+    "draftAttached": "Draft transferred from homepage"
+  },
+  "safety": {
+    "emergencyHeading": "Potential Emergency — Contact Official Services Immediately",
+    "urgentHeading": "Time-Sensitive Notice",
+    "immediateResourcesLabel": "Immediate Verified Helplines"
+  },
+  "voice": {
+    "startRecording": "Voice input",
+    "stopRecording": "Stop recording",
+    "recordingStatus": "Listening...",
+    "readAloud": "Read aloud",
+    "stopSpeech": "Stop audio",
+    "unsupportedRecognition": "Voice input is not supported in this browser. You can type your message normally.",
+    "unsupportedSynthesis": "Text-to-speech is not supported in this browser.",
+    "recognitionError": "Voice input stopped ({{reason}}). You can edit or type text manually."
+  },
+  "export": {
+    "printPdf": "Print / Save PDF",
+    "downloadHtml": "Download Report"
+  },
+  "auth": {
+    "eyebrow": "Account & Privacy",
+    "subtitle": "Sign in with Google to save private reports and optional conversations in Firestore, or continue as a guest for general guidance.",
+    "account": "Account",
+    "notConfiguredTitle": "Firebase configuration missing",
+    "notConfiguredDesc": "Firebase web config is missing. Check firebase-applet-config.json.",
+    "errorTitle": "Authentication notice",
+    "restoringSession": "Restoring session...",
+    "citizenAccount": "Citizen Account",
+    "connectedBadge": "Signed In",
+    "adminBadge": "Verified Admin",
+    "adminConsole": "Resource Admin",
+    "googleSignIn": "Sign in with Google",
+    "signingIn": "Signing in...",
+    "signOut": "Sign out",
+    "continueGuest": "Continue as guest",
+    "guestModeNote": "Guests can access general AI guidance (when configured) and the verified resource directory. Sign in with Google to save private reports in Firestore.",
+    "signedInSuccess": "Signed in with Google.",
+    "signedOutSuccess": "Signed out cleanly.",
+    "deleteHeading": "Delete Account & Saved Data",
+    "deleteDesc": "Permanently delete your profile, saved reports, and saved conversations from Firestore.",
+    "deleteAction": "Delete my account data",
+    "deleteConfirmTitle": "Confirm permanent data deletion",
+    "deleteConfirmDesc": "This will permanently remove all your private saved reports, saved conversations, and profile from Firestore. This cannot be undone.",
+    "confirmDeleteButton": "Yes, delete my data",
+    "accountDeleted": "Your saved Firestore data and account session have been deleted."
+  },
+  "resources": {
+    "eyebrow": "Official Directory",
+    "emergencyBannerTitle": "Not an emergency service — dial 112 for urgent help",
+    "emergencyBannerDesc": "In an immediate physical, medical, or fire emergency, call 112. For online financial fraud, call 1930. For 24x7 mental health support, call 14416.",
+    "searchLabel": "Search verified resources",
+    "searchPlaceholder": "Search by portal, helpline, jurisdiction, or topic...",
+    "categoryFilterLabel": "Filter by category",
+    "allCategories": "All categories",
+    "seedFallbackNote": "Showing curated verified official entries (Firestore registry not yet seeded by an admin).",
+    "emptyTitle": "No matching verified resources",
+    "emptyDesc": "Try clearing your search text or selecting a different category.",
+    "verifiedOn": "Verified {{date}}",
+    "jurisdictionLabel": "Jurisdiction",
+    "helplineLabel": "Helpline",
+    "officialSite": "Official website",
+    "directComplaint": "Direct registration page",
+    "sourceLink": "Source",
+    "purposeLabel": "Purpose",
+    "expandDetails": "View details",
+    "hideDetails": "Hide details"
+  },
+  "manualReport": {
+    "useAssistant": "Draft with AI Assistant instead",
+    "openManualForm": "Manual report form",
+    "guestNoticeTitle": "Guest session",
+    "guestNoticeDesc": "You can prepare and review a draft as a guest, or sign in to save private drafts in Firestore.",
+    "categoryLabel": "Category",
+    "subjectLabel": "Subject",
+    "subjectPlaceholder": "Concise subject of your grievance...",
+    "descriptionLabel": "Detailed problem description",
+    "descriptionPlaceholder": "Describe what happened, location landmarks, duration, and any prior steps taken...",
+    "stateLabel": "State",
+    "districtLabel": "District",
+    "districtPlaceholder": "e.g., Bhopal",
+    "localityLabel": "Locality / Ward",
+    "localityPlaceholder": "Optional ward or street",
+    "shareAnonymized": "Voluntarily contribute anonymized category, state, and date statistics to the public Community Dashboard (never includes your name, address, or description).",
+    "privateNote": "Reports are stored privately under your account and are never published automatically.",
+    "validationRequired": "Please enter Subject, Description, State, and District.",
+    "fieldRequired": "This field is required.",
+    "saveAndReview": "Save draft & review",
+    "reviewDraft": "Review draft",
+    "savedSuccess": "Private draft saved to Firestore."
+  },
+  "review": {
+    "emptyTitle": "No grievance draft selected",
+    "emptyDesc": "Start from the AI Assistant, create a manual report, or open a saved draft from My Reports.",
+    "editableFieldsHeading": "Review & Edit Grievance Fields",
+    "subcategoryLabel": "Subcategory (optional)",
+    "authorityLabel": "Suggested Authority",
+    "complainantNameLabel": "Complainant Name (local / consented)",
+    "complainantNameHint": "Collected locally for your own complaint preparation.",
+    "portalTargetLabel": "Official Reporting Portal",
+    "draftLanguageLabel": "Draft Language",
+    "copySubject": "Copy subject",
+    "copyDescription": "Copy description",
+    "copyFullComplaint": "Copy complete complaint",
+    "copied": "Copied",
+    "clipboardFailed": "Clipboard permission unavailable. Please copy the text manually.",
+    "citizenApprovalCheckbox": "I have reviewed every field above and confirm I want to prepare this grievance for manual submission on the official portal.",
+    "saveDraft": "Save changes",
+    "savedToFirestore": "Draft saved privately in Firestore.",
+    "localStatusUpdated": "Draft updated locally (sign in to persist in Firestore).",
+    "handoffHeading": "Government Grievance Handoff",
+    "manualOtpRequired": "Manual OTP / CAPTCHA & Submit",
+    "handoffHonestyTitle": "Opening the portal does not submit your complaint",
+    "handoffHonestyDesc": "Copy your approved fields below, open the official portal, verify OTP/CAPTCHA yourself, and submit manually. Mobile users can paste fields directly on the portal.",
+    "openOfficialPortal": "Open Official Reporting Page",
+    "approveFirstToOpen": "Check review approval above to enable portal link",
+    "checkExtension": "Check companion extension",
+    "mobileAndPayloadDetails": "Mobile fallback & extension payload details",
+    "mobileFallbackDesc": "On mobile devices or browsers without a companion extension, use the Copy buttons above and paste directly into the official portal form.",
+    "officialRefLabel": "Record Official Reference Number (optional)",
+    "officialRefHint": "After you manually submit on the government portal, record the reference/acknowledgement number here.",
+    "markSubmitted": "Record submission reference"
+  },
+  "myReports": {
+    "newReport": "New manual report",
+    "signInRequiredTitle": "Sign in to view your saved reports",
+    "signInRequiredDesc": "Your private drafts and submission history are stored securely per account in Firestore.",
+    "emptyTitle": "No saved reports yet",
+    "emptyDesc": "Start an AI Assistant session or create a manual report to save drafts privately here.",
+    "updatedAt": "Last updated: {{date}}",
+    "openDraft": "Open / Edit",
+    "viewActionPlan": "Action Plan",
+    "refPlaceholder": "Enter official reference #",
+    "saveRef": "Save reference #",
+    "refSavedNotice": "Submission reference recorded.",
+    "recordedRef": "Recorded Ref: {{ref}}",
+    "deleteConfirmTitle": "Delete saved report?",
+    "deleteConfirmDesc": "Are you sure you want to permanently delete \"{{title}}\" from your private Firestore history?"
+  },
+  "actionPlan": {
+    "emptyTitle": "No action plan selected",
+    "emptyDesc": "Open an existing report from My Reports or start a new session in the AI Assistant."
+  },
+  "community": {
+    "eyebrow": "Anonymized Trends",
+    "stateFilterLabel": "Filter by state",
+    "allStates": "All states",
+    "privacyNoticeTitle": "Privacy-safe aggregate data only",
+    "privacyNoticeDesc": "This dashboard displays only voluntarily shared category, state, and date counts. Citizen names, addresses, descriptions, and personal report histories are never exposed.",
+    "emptyTitle": "No community reports shared yet",
+    "emptyDesc": "Statistics appear only when signed-in citizens voluntarily opt in to share anonymized category and state trends.",
+    "totalLabel": "Total voluntarily shared reports",
+    "byCategoryHeading": "Reports by Category",
+    "overTimeHeading": "Reports Over Time"
+  },
+  "admin": {
+    "restrictedBadge": "Restricted Administration",
+    "restrictedDesc": "Resource administration is restricted to verified administrators enforced by Firestore security rules.",
+    "authRequiredTitle": "Administrator authorization required",
+    "authRequiredDesc": "Sign in with an authorized administrator Google account to add, edit, or disable verified public resources.",
+    "consoleTitle": "Verified Resource Administration",
+    "consoleDesc": "Add, update, verify, or disable official public resources stored in Firestore.",
+    "seedDefaults": "Seed default verified resources",
+    "seededNotice": "Seeded {{count}} missing verified resources into Firestore.",
+    "upsertHeading": "Add or Update Verified Resource",
+    "fieldId": "Resource ID (slug)",
+    "fieldName": "Official Name",
+    "fieldVerificationDate": "Verification Date",
+    "fieldPurpose": "Purpose",
+    "fieldDescEn": "English Description",
+    "fieldDescHi": "Hindi Description",
+    "fieldActive": "Resource is active and visible to citizens",
+    "saveResource": "Save Resource",
+    "resourceSaved": "Verified resource saved to Firestore.",
+    "existingHeading": "Registered Verified Resources",
+    "activeBadge": "Active",
+    "disabledBadge": "Disabled",
+    "disable": "Disable",
+    "enable": "Enable"
+  },
+  "info": {
+    "howItWorks": {
+      "step1Title": "Describe your issue in plain words",
+      "step1Desc": "Write or speak your problem in English, Hindi, or Hinglish. An independent safety check immediately surfaces 112 / 1930 / Tele-MANAS if urgent.",
+      "step2Title": "Get three practical steps & verified resources",
+      "step2Desc": "Claude analyzes your issue, detects the category, and matches verified official helplines and portals from our curated registry.",
+      "step3Title": "Review & edit every grievance field",
+      "step3Desc": "Prepare a formal complaint draft conversationally or via the manual form. Edit every detail before approving.",
+      "step4Title": "Submit manually on the official portal",
+      "step4Desc": "Copy fields or open the official portal directly (such as MP CM Helpline or CPGRAMS), complete OTP/CAPTCHA yourself, and optionally record your reference number."
+    },
+    "privacy": {
+      "aiBoundaryDesc": "Passwords, OTPs, CAPTCHAs, API keys, financial account numbers, and government ID numbers are stripped before AI transmission. Contextual grievance details are shared with FreeModel only when you opt in.",
+      "point1": "Private drafts and optional saved conversations live strictly under your user ID in Cloud Firestore and cannot be read by other users.",
+      "point2": "Community analytics are strictly opt-in and store only category, urgency, state/district, and date buckets — zero names or descriptions.",
+      "point3": "You can delete individual reports or wipe all your account data from Firestore anytime on the Sign In page.",
+      "manageAccount": "Manage account & data deletion"
+    }
+  },
+  "extensions": {
+    "eyebrow": "Companion Extensions",
+    "title": "Extension Download Center",
+    "subtitle": "Optional Manifest V3 browser extensions for Opera GX, Google Chrome, and Microsoft Edge are being built independently by Codex to assist with citizen-approved fields on supported official portals.",
+    "statusUnavailable": "Extension packages pending independent build",
+    "statusNote": "Browser extension ZIP packages are not published yet. Use the website-side connection check below or manual copy-and-open portal handoff.",
+    "connectionLabel": "Connection status",
+    "connectionUnavailable": "Not detected",
+    "connectionChecking": "Checking...",
+    "connectionConnected": "Connected",
+    "testConnection": "Detect extension",
+    "downloadUnavailable": "Package pending",
+    "setupGuide": "View installation instructions",
+    "selectedTargetLabel": "Selected browser target",
+    "targetHighlights": {
+      "opera_gx": "Supports Opera GX sidebar panel and citizen-approved active-tab portal handoff for MP CM Helpline and CPGRAMS.",
+      "chrome": "Standard desktop Manifest V3 runtime with explicit host permissions restricted to verified grievance portals.",
+      "edge": "Full Manifest V3 compatibility on Microsoft Edge desktop with citizen-controlled field review before submission."
+    },
+    "targets": {
+      "opera_gx": {
+        "name": "Opera GX",
+        "description": "Chromium-based Manifest V3 target with sidebar and tab handoff support."
+      },
+      "chrome": {
+        "name": "Google Chrome",
+        "description": "Standard Manifest V3 target for desktop Chrome."
+      },
+      "edge": {
+        "name": "Microsoft Edge",
+        "description": "Chromium-based Manifest V3 target for Microsoft Edge."
+      }
+    },
+    "safetyNoteTitle": "Citizen approval & manual submission",
+    "safetyNoteBody": "Extensions will only activate on explicitly supported portals after you review and approve the fields. OTPs, CAPTCHAs, and final submission always remain manual.",
+    "setup": {
+      "title": "Extension Installation Instructions",
+      "subtitle": "How companion extensions will be installed and connected once Codex finishes packaging.",
+      "steps": [
+        "Download the verified package for Opera GX, Google Chrome, or Microsoft Edge once published.",
+        "Follow browser extension prompts and grant only the narrowly scoped portal permissions.",
+        "Return to civic. to verify connection status before initiating any grievance handoff."
+      ]
+    }
+  },
+  "settings": {
+    "title": "Appearance & Accessibility",
+    "subtitle": "Preferences are saved locally in your browser without requiring sign-in.",
+    "theme": {
+      "title": "Theme",
+      "description": "Choose light, dark, or match your device setting.",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "material": {
+      "title": "Liquid Glass Material Quality",
+      "description": "Adjust translucency, blur, and pointer lighting depth for your device.",
+      "enhanced": "Enhanced",
+      "balanced": "Balanced",
+      "essential": "Essential",
+      "hints": {
+        "enhanced": "Higher-quality blur, richer optical depth, and dynamic pointer highlights.",
+        "balanced": "Moderate blur and simplified highlights for smooth everyday performance.",
+        "essential": "Opaque high-contrast surfaces with no backdrop blur or optical effects."
+      }
+    },
+    "accessibility": {
+      "title": "Motion & Transparency",
+      "reducedMotion": "Reduce motion",
+      "reducedMotionDesc": "Minimizes transitions and spring animations across the interface.",
+      "reducedTransparency": "Reduce transparency",
+      "reducedTransparencyDesc": "Replaces translucent Liquid Glass surfaces with solid backgrounds."
+    },
+    "language": {
+      "title": "Interface Language",
+      "description": "Switch between English and Hindi across the platform."
+    }
+  },
+  "pending": {
+    "badge": "Stage 2 Functional Core",
+    "integrationNote": "This route is not active.",
+    "backHome": "Return to Home"
+  },
+  "routes": {
+    "report": {
+      "title": "Problem Reporting",
+      "description": "Structured manual intake for categorizing issues, location details, and saving private drafts."
+    },
+    "reportReview": {
+      "title": "Grievance Review & Portal Handoff",
+      "description": "Edit every field of your complaint draft, approve it, and hand off manually to the official portal."
+    },
+    "actionPlan": {
+      "title": "Practical Solution Steps",
+      "description": "Three clear, actionable steps and verified resources tailored to your issue."
+    },
+    "resources": {
+      "title": "Verified Resource Directory",
+      "description": "Searchable registry of verified official helplines, portals, and citizen services."
+    },
+    "community": {
+      "title": "Community Analytics",
+      "description": "Anonymized aggregate trends from voluntarily shared citizen reports."
+    },
+    "myReports": {
+      "title": "Personal Report History",
+      "description": "View your private drafts, portal handoffs, action plans, and citizen-recorded reference numbers."
+    },
+    "howItWorks": {
+      "title": "How civic. Works",
+      "description": "From plain-language description to three practical steps and citizen-approved manual grievance handoff."
+    },
+    "signin": {
+      "title": "Account & Sign In",
+      "description": "Google Sign-In via Firebase Authentication to sync private reports and manage your data."
+    },
+    "privacy": {
+      "title": "Privacy & Data Boundaries",
+      "description": "civic. isolates private citizen reports, never bypasses OTP or CAPTCHA, and is not affiliated with any government body."
+    },
+    "admin": {
+      "title": "Restricted Administration",
+      "description": "Authorized resource administration protected by Firebase security rules."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "The requested route does not exist on this platform."
+    }
+  },
+  "feedback": {
+    "errorTitle": "Something went wrong",
+    "errorDescription": "An unexpected interface error occurred. You can reload the page safely.",
+    "reload": "Reload page",
+    "on": "On",
+    "off": "Off"
+  },
+  "footer": {
+    "copyright": "civic. — Independent Citizen Assistance Platform"
+  }
+}

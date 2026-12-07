@@ -1,0 +1,360 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated citizen profile stored privately under the user's UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "CitizenReport": {
+      "title": "CitizenReport",
+      "description": "Private citizen report, action plan, and optional grievance draft owned by a single authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "category": {
+          "type": "string",
+          "enum": ["education", "health_awareness", "public_safety", "civic_issues", "other"]
+        },
+        "secondaryCategories": {
+          "type": "array"
+        },
+        "urgency": {
+          "type": "string",
+          "enum": ["routine", "time_sensitive", "emergency", "uncertain"]
+        },
+        "problemSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "actionSteps": {
+          "type": "array"
+        },
+        "verifiedResourceIds": {
+          "type": "array"
+        },
+        "grievanceDraft": {
+          "type": "object"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "local_draft",
+            "ready_for_review",
+            "ready_for_handoff",
+            "official_portal_opened",
+            "partially_filled",
+            "awaiting_verification",
+            "user_reported_submission",
+            "officially_confirmed_submission"
+          ]
+        },
+        "officialReferenceNumber": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "sharedAnonymouslyToCommunity": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "category",
+        "urgency",
+        "problemSummary",
+        "description",
+        "status",
+        "sharedAnonymouslyToCommunity",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedConversation": {
+      "title": "SavedConversation",
+      "description": "Opt-in saved AI assistant conversation owned by an authenticated citizen.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi", "hinglish"]
+        },
+        "messages": {
+          "type": "array"
+        },
+        "latestAnalysis": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "title", "language", "messages", "createdAt", "updatedAt"]
+    },
+    "VerifiedResource": {
+      "title": "VerifiedResource",
+      "description": "Official verified helpline or government portal resource managed by authorized administrators.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "enum": ["education", "health_awareness", "public_safety", "civic_issues", "other"]
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "jurisdiction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "officialUrl": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 500
+        },
+        "registrationUrl": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 500
+        },
+        "helplineNumber": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "sourceUrl": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 500
+        },
+        "verificationDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "descriptionEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "descriptionHi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "purpose",
+        "jurisdiction",
+        "officialUrl",
+        "sourceUrl",
+        "verificationDate",
+        "descriptionEn",
+        "descriptionHi",
+        "active",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommunityAggregateEntry": {
+      "title": "CommunityAggregateEntry",
+      "description": "Anonymized voluntary report summary for community analytics. Contains zero PII.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["education", "health_awareness", "public_safety", "civic_issues", "other"]
+        },
+        "urgency": {
+          "type": "string",
+          "enum": ["routine", "time_sensitive", "emergency", "uncertain"]
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "dateBucket": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 20,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["voluntary_citizen"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "category", "urgency", "state", "dateBucket", "sourceType", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator lookup entry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["uid", "role"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/CitizenReport" },
+      "description": "Private saved citizen reports, action plans, and grievance drafts."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/SavedConversation" },
+      "description": "Opt-in saved AI assistant conversations."
+    },
+    "/verified_resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/VerifiedResource" },
+      "description": "Verified official resources registry. Readable publicly when active; writable only by administrators."
+    },
+    "/community_reports/{entryId}": {
+      "schema": { "$ref": "#/entities/CommunityAggregateEntry" },
+      "description": "Privacy-safe anonymized community trend entries containing no PII."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Administrator allowlist documents."
+    }
+  }
+}
