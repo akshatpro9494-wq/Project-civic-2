@@ -2,6 +2,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { brotliDecompressSync, deflateRawSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
+import { patchPortalAdapter } from './portal-autofill-hotfix.mjs';
 const payload = readFileSync(new URL('../extension/production-payload.b64', import.meta.url), 'utf8').trim();
 if (createHash('sha256').update(payload).digest('hex') !== '676fbd4e3f5eab5bd308da206774b1192cf2b909a65934b38e28904fe86361d8') throw new Error('Supplied extension payload integrity check failed');
 const original = JSON.parse(brotliDecompressSync(Buffer.from(payload, 'base64')).toString('utf8'));
@@ -28,11 +29,11 @@ function zip(files) {
 const out = new URL('../public/downloads/', import.meta.url);mkdirSync(out,{recursive:true});
 for(const [target,key] of Object.entries(keys)){
  const manifest=JSON.parse(original['manifest.json']);
- manifest.key=key; manifest.description='Citizen-controlled complaint form assistant for '+({'opera-gx':'Opera GX',chrome:'Chrome',edge:'Edge'}[target])+'.';
+ manifest.key=key; manifest.version='1.0.1'; manifest.description='Citizen-controlled complaint form assistant for '+({'opera-gx':'Opera GX',chrome:'Chrome',edge:'Edge'}[target])+'.';
  manifest.externally_connectable.matches=origins.map(origin=>{const u=new URL(origin);return u.protocol+'//'+u.hostname+'/*'});
  const worker=original['worker.js'].replace('["http://localhost:4173"]',JSON.stringify(origins)).replace('browserTarget: "chrome"','browserTarget: '+JSON.stringify(target));
  if(!worker.includes(JSON.stringify(origins)) || !worker.includes('browserTarget: '+JSON.stringify(target)))throw new Error('Extension patch failed');
- const archive=zip({...original,'manifest.json':JSON.stringify(manifest,null,2)+'\n','worker.js':worker});
+ const archive=zip({...original,'manifest.json':JSON.stringify(manifest,null,2)+'\n','worker.js':worker,'content.js':patchPortalAdapter(original['content.js'])});
  writeFileSync(new URL('grievance-bridge-'+target+'.zip',out),archive);
  const id=[...createHash('sha256').update(Buffer.from(key,'base64')).digest('hex').slice(0,32)].map(c=>String.fromCharCode(97+parseInt(c,16))).join('');
  console.log('Built '+target+' ('+id+') '+archive.length+' bytes');
