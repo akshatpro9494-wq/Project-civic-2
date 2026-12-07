@@ -1,8 +1,8 @@
 import {
   AssistantStructuredResponseSchema,
   type AssistantStructuredResponse,
-} from '../src/schemas/domain.ts';
-import { VERIFIED_RESOURCES_SEED } from '../src/data/verifiedResourcesSeed.ts';
+} from '../src/schemas/domain.js';
+import { VERIFIED_RESOURCES_SEED } from '../src/data/verifiedResourcesSeed.js';
 
 export interface FreeModelConfig {
   apiKey: string;
