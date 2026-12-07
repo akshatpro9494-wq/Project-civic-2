@@ -128,3 +128,37 @@ export function checkServerlessRateLimit(
     retryAfterSeconds: 0,
   };
 }
+
+
+// Atomic shared limit across all Vercel instances. Hash caller identifiers before storage.
+export async function checkDistributedRateLimit(key: string, config: RateLimitConfig): Promise<RateLimitResult> {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) {
+    if (process.env.VERCEL) throw new Error('Shared rate limiter not configured');
+    return checkServerlessRateLimit(key, config);
+  }
+  const {createHash,randomUUID}=await import('node:crypto');
+  const bucket='civic:rate:'+createHash('sha256').update(key).digest('hex');
+  const now=Date.now();
+  const script=`
+local k=KEYS[1]
+local now=tonumber(ARGV[1])
+local window=tonumber(ARGV[2])
+local cap=tonumber(ARGV[3])
+local burstWindow=tonumber(ARGV[4])
+local burstCap=tonumber(ARGV[5])
+redis.call('ZREMRANGEBYSCORE',k,'-inf',now-window)
+local total=redis.call('ZCARD',k)
+local burst=redis.call('ZCOUNT',k,'('..(now-burstWindow),'+inf')
+if total>=cap or burst>=burstCap then return {0,0} end
+redis.call('ZADD',k,now,ARGV[6])
+redis.call('PEXPIRE',k,window)
+return {1,cap-total-1}
+`;
+  const response=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(['EVAL',script,1,bucket,now,config.windowMs,config.maxRequests,config.burstWindowMs,config.burstMax,randomUUID()]),signal:AbortSignal.timeout(3500)});
+  if(!response.ok)throw new Error('Shared rate limiter unavailable');
+  const data=await response.json() as {result?:number[];error?:string};
+  if(!Array.isArray(data.result)||data.result.length!==2)throw new Error('Shared rate limiter response invalid');
+  return {allowed:data.result[0]===1,limit:config.maxRequests,remaining:Math.max(0,data.result[1]),retryAfterSeconds:data.result[0]===1?0:Math.ceil(config.burstWindowMs/1000)};
+}
